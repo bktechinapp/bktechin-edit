@@ -33,8 +33,9 @@ def main():
         ts=[float(x) for x in sys.argv[3].split(',')]; asyncio.run(shoot(p,ts,d)); c=min(6,len(ts)); r=-(-len(ts)//c); im=Image.new('RGB',(c*360,r*640))
         for i in range(len(ts)): im.paste(Image.open(f'{d}/{i:05d}.jpg').resize((360,640)),(i%c*360,i//c*640))
         im.save(f'{p}/onizleme.png')
+    elif mode=='ses': I=asyncio.run(info(p)); [I.update(json.load(open(f'{p}/muzik.json')))]; I.update(vo=os.path.abspath(f'{p}/media/ses.wav')); json.dump(I,open(f'{d}/c.json','w')); subprocess.run([sys.executable,f'{ROOT}/engine/ses.py',f'{d}/c.json',sys.argv[3]],check=True)
     else:
-        I=asyncio.run(info(p)); n=round(I['d']*FPS); json.dump(I,open(f'{d}/cues.json','w')); os.makedirs(f'{p}/cikti',exist_ok=True)
+        I=asyncio.run(info(p)); n=round(I['d']*FPS); [I.update(json.load(open(f'{p}/muzik.json')))] if os.path.exists(f'{p}/muzik.json') else 0; I.update(vo=os.path.abspath(f'{p}/media/ses.wav')) if os.path.exists(f'{p}/media/ses.wav') else 0; json.dump(I,open(f'{d}/cues.json','w')); os.makedirs(f'{p}/cikti',exist_ok=True)
         subprocess.run([sys.executable,f'{ROOT}/engine/ses.py',f'{d}/cues.json',f'{d}/a.wav'],check=True); asyncio.run(shoot(p,[i/FPS for i in range(n)],d))
         o=f'{p}/cikti/{os.path.basename(p)}.mp4'
         subprocess.run(['ffmpeg','-v','error','-y','-framerate',str(FPS),'-i',f'{d}/%05d.jpg','-i',f'{d}/a.wav','-vf','noise=alls=3:allf=t,format=yuv420p','-af','loudnorm=I=-14:TP=-1:LRA=9','-c:v','libx264','-crf','20','-maxrate','12M','-bufsize','24M','-preset','medium','-c:a','aac','-b:a','256k','-ar','48000','-t',str(I['d']),'-movflags','+faststart',o],check=True); print(o)

@@ -20,10 +20,10 @@ hz=lambda m:440*2**((m-69)/12)
 # Am9 – Fmaj7 – Cmaj9 – Gsus : gerilim → çözülme. Bölümler videodan bağımsız 2 sn'lik ölçü
 CH=[(33,[57,60,64,71]),(29,[53,57,60,64]),(36,[55,60,64,67]),(31,[55,60,62,67])]
 cues=J['c']; hits=[t for t,k in cues if k=='hit']; cuts=[t for t,k in cues if k in('whoosh','cut')]
-drop=next((t for t,k in cues if k=='open'),D*.6)-.35; dark=(5.0,7.5) if D>20 else (-1,-1)
+drop=J.get('drop') or next((t for t,k in cues if k=='open'),D*.6)-.35; sakin=J.get('sakin') or ([(5.0,7.5)] if D>20 else [])   # sakin: davulun sustuğu aralıklar
 b=0.0
 while b<D:
-    bar=int(b//2); root,ch=CH[bar%4]; beat=int(round(b*2)); quiet=dark[0]<=b<dark[1]; last=b>D-1.6
+    bar=int(b//2); root,ch=CH[bar%4]; beat=int(round(b*2)); quiet=any(p<=b<q for p,q in sakin); last=b>D-1.6
     if beat%4==0:
         for i,m in enumerate(ch): t=tt(2.6); put(mus,b,lp(sum(np.sin(2*np.pi*hz(m)*(1+q)*t+i) for q in(-.003,0,.003)),1400)*np.minimum(t*2,1)*np.exp(-t*.9),.030,(i-1.5)/2,.5)
     if not quiet and not last:
@@ -43,12 +43,21 @@ for t,k in cues:
     if k=='tick': put(fx,t,bp(R.normal(size=1400),2500,9000)*np.exp(-np.arange(1400)/130),.22,p,.15)
     if k=='hit': put(fx,t,boom(),.50,0,.12); put(fx,t,clap(),.10,0,.6)
     if k=='key': put(fx,t+R.uniform(0,.008),bp(R.normal(size=1500),1600,5200)*np.exp(-np.arange(1500)/150),.20*R.uniform(.7,1),p)
+    if k=='kup': n=int(.12*SR); u=tt(.12)[:n]; q=R.uniform(.8,1.35); put(fx,t+R.uniform(-.015,.015),(np.sin(2*np.pi*760*q*u)*.6+np.sin(2*np.pi*1890*q*u)*.3)*np.exp(-u*75)+bp(R.normal(size=len(u)),900,5000)*np.exp(-u*160)*.5,.13*R.uniform(.6,1),float(R.uniform(-.7,.7)),.12)
     if k=='pop': u=tt(.14); put(fx,t,np.sin(2*np.pi*(520*u+1500*u*u))*np.exp(-u*32),.20,p,.3)
     if k=='low': u=tt(.5); put(fx,t,np.sin(2*np.pi*(190*u-90*u*u))*np.exp(-u*7),.26,0,.4)
     if k=='strike': u=tt(.3); put(fx,t,bp(R.normal(size=len(u)),1200,7000)*np.sin(np.pi*u/.3)**2,.42,-.1,.15)
     if k=='open': put(fx,t,metal(620),.10,.2,.9); u=tt(1.6); put(fx,t-1.6,bp(R.normal(size=len(u)),800,9000)*(u/1.6)**3,.16,0,.3)
     if k=='snap': put(fx,t,metal(1180),.12,.1,.8); put(fx,t,boom(),.42); put(fx,t-.02,clap(),.2)
 ir=R.normal(size=(int(2.2*SR),2))*np.exp(-tt(2.2)*3)[:,None]; ir/=np.sqrt((ir**2).sum(0)); wet=np.stack([bp(fftconvolve(send[:,c],ir[:,c])[:N],200,7000) for c in(0,1)],1)
-x=mus*np.where(True,1,1)*(.55+.45*duck)[:,None]+fx+wet*.55; x=x[:int(D*SR)]
+x=mus*(.55+.45*duck)[:,None]+fx+wet*.55; x=x[:int(D*SR)]
+if J.get('vo'):   # seslendirme: temizle, sıkıştır, müziği altına indir
+    from scipy.signal import resample_poly
+    r,v=wavfile.read(J['vo']); v=v.astype(float)/(32768 if v.dtype==np.int16 else 1); v=resample_poly(v,160,147) if r==44100 else v
+    v=np.pad(v,(0,max(0,len(x)-len(v))))[:len(x)]; v=sosfilt(butter(2,75,'high',fs=SR,output='sos'),v); v=v+.35*bp(v,2500,6500)
+    env=np.sqrt(np.maximum(1e-9,sosfilt(butter(1,9,'low',fs=SR,output='sos'),v**2))); v=v*np.minimum(2.2,(.10/np.maximum(env,.03))**.45)
+    ac=(env>.012).astype(float); k=int(.28*SR); ac=np.minimum(1,__import__('scipy.ndimage',fromlist=['x']).uniform_filter1d(ac,k)*2)
+    x=x*(.115/np.sqrt((x**2).mean())); m=x*(1-.60*ac)[:,None]; oda=fftconvolve(v,ir[:int(.5*SR),0])[:len(v)]*.05
+    v=v*(.17/np.sqrt((v[env>.012]**2).mean())); print('ses/müzik farkı dB %.1f'%(20*np.log10(np.sqrt((v[ac>.9]**2).mean())/np.sqrt((m[ac>.9]**2).mean())))); dy=np.ones(len(x)); [dy.__setitem__(slice(int(p*SR),int(q*SR)),.62) for p,q in sakin]; dy[int(drop*SR):]*=1.12; dy=__import__('scipy.ndimage',fromlist=['x']).uniform_filter1d(dy,int(.5*SR)); x=m*dy[:,None]+(v+oda)[:,None]
 f=int(.7*SR); x[-f:]*=np.linspace(1,0,f)[:,None]**1.3
-rms=np.sqrt((x**2).mean()); x=np.tanh(x*(.185/rms)); x*=.89/abs(x).max(); wavfile.write(sys.argv[2],SR,(x*32767).astype(np.int16))
+rms=np.sqrt((x**2).mean()); x=np.tanh(x*((.16 if J.get('vo') else .185)/rms)); x*=.89/abs(x).max(); wavfile.write(sys.argv[2],SR,(x*32767).astype(np.int16))
