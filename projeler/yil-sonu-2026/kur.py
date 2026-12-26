@@ -17,6 +17,7 @@ sec(1,'acik'); W(1,'sm',1235,'2026',c('1_0')+.1,size=70); o.append(f'<div class=
 W(1,'sm',1490,'Toplam Yönetilen Reklam Bütçesi',b('1_0')-1.7,b('1_0')-.3,size=58); W(1,'sm',1590,'1 küp = 1 milyon ₺',c('1_0')+1.2,size=36,style='opacity:.6;',ses=False)
 # 3
 sec(2,'koyu'); sp=c('2_1')+.42*(b('2_1')-c('2_1')); W(2,'lg',300,'1 ₺',c('2_0')+.5,size=300,hit=True,out=sp-.35); W(2,'sm',590,'Reklam Yatırımı',c('2_0')+1.4,size=80,out=sp-.35)
+l=b('2_0')-c('2_0'); W(2,'sm',1440,'Önemli olan ne kadar bütçe değil,',c('2_0')+.28*l,c('2_0')+.58*l,size=60,out=sp-.35); W(2,'lg',1520,'ne kadar değer.',c('2_0')+.72*l,c('2_0')+.95*l,size=112,hit=True,out=sp-.35)
 L='text-align:left;left:80px;'; W(2,'lg',300,'20x',sp+.35,size=370,hit=True,style=L); W(2,'lg',640,'ROAS',sp+.7,size=150,style=L); W(2,'sm',800,'Ortalama',sp+1.0,size=56,style=L,ses=False); W(2,'sm',862,'Reklam Getirisi',sp+1.1,size=56,style=L,ses=False)
 W(2,'lg',1050,'20 ₺',sp+1.8,size=120,style=L); W(2,'sm',1172,'Tedavi Satışı',sp+2.0,size=56,style=L,ses=False)
 W(2,'lg',1430,'1 ₺',sp+.1,size=90,style=L); W(2,'sm',1524,'Reklam Yatırımı',sp+.2,size=44,style=L,ses=False)
