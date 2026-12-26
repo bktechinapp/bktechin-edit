@@ -32,7 +32,7 @@ a4=w('3_0','yaklaşık'); o.append(f'<div class="blk" data-b="{a4}" style="top:7
 # 5 — kâğıt üstünde logolar
 M=[('hosfinder','Hosfinder'),('dentadent','Dentadent Diş Hastanesi'),('cellavia','Cellavia'),('clvhair','Clvhair'),('melsadent','Melsadent'),('toprak','Toprak Diş'),('sengel','Şengel Klinik'),('koray','Koray Diş Kliniği')]
 k0=w('4_0','değerli')-.1; g=C['4_1'][0]-.05; st=(g-k0)/8; k1=C['5_0'][0]-.2
-blok(0,k0-.05,860,('i','Aynı vizyon,',110,w('4_0')),('s','etrafında.',200,w('4_0','sağlık')))
+blok(0,k0-.05,860,('i','Aynı vizyon',110,w('4_0')),('s','etrafında.',200,w('4_0','sağlık')))
 o.append(f'<div class="kagit" data-p="{k0:.3f},{k1:.3f}"></div>')
 for i,(f,ad) in enumerate(M): o.append(f'<div class="tek" data-p="{k0+i*st:.3f},{k0+(i+1)*st:.3f}"><img src="media/logo/{f}.png"><p>{ad}</p></div>'); cue.append([k0+i*st,'shutter'])
 o.append(f'<div class="izgara" data-p="{g:.3f},{k1:.3f}"><h2>Bize güvenen <i>markalar</i></h2>'+''.join(f'<div class="kart" data-in="{g+i*.06:.3f}" data-a="card" data-dur=".45"><img src="media/logo/{f}.png"></div>' for i,(f,_) in enumerate(M))+'</div>'); cue.append([g,'hit'])

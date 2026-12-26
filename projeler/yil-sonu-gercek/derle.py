@@ -41,6 +41,7 @@ class Film:
             i=max(k for k,(a,_) in enumerate(K) if a<=t+1e-6); a,ad=K[i]; no,g,cx,ton=Y[ad]
             if s.kl is None or s.kl[0]!=i: k=Klip(no); s.kl=(i,k,kazan(k,g,cx))
             u=t-a; D=(K[i+1][0] if i+1<len(K) else SURE)-a; im=s.kl[1].at(g+u*.92,cx); fl=.55*np.exp(-u*22) if i else 0; f=renk(im,ton,s.kl[2],fl)
+            if ad=='son_bordo': f=f*.42   # logo okunurluğu
             if t>84.2: f=f*max(0,1-(t-84.2)/.8)
             h,w=f.shape[:2]; z=(1.0+.055*min(u,4)/2+.085*np.exp(-u*13)) if i%2==0 else (1.075-.035*min(u,2)+.085*np.exp(-u*13)); sc=max(Hh/h,W/w)*max(1.0,z); M=np.float32([[sc,0,W/2-sc*w/2+np.sin(t*1.7)*W*.0022],[0,sc,Hh/2-sc*h/2+np.cos(t*1.3)*W*.0018]])
             x=cv2.warpAffine((f*255).astype(np.uint8),M,(W,Hh),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
