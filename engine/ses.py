@@ -26,7 +26,14 @@ while b<D:
     bar=int(b//2); root,ch=CH[bar%4]; beat=int(round(b*2)); quiet=any(p<=b<q for p,q in sakin); last=b>D-1.6
     if beat%4==0:
         for i,m in enumerate(ch): t=tt(2.6); put(mus,b,lp(sum(np.sin(2*np.pi*hz(m)*(1+q)*t+i) for q in(-.003,0,.003)),1400)*np.minimum(t*2,1)*np.exp(-t*.9),.030,(i-1.5)/2,.5)
-    if not quiet and not last:
+    if not quiet and not last and J.get('agir'):   # ağır, yarım tempo
+        q=beat%8
+        if q in(0,5) or (q==3 and b>=drop): put(mus,b,kick(),.72); n_=int(b*SR); duck[n_:n_+12000]=np.minimum(duck[n_:n_+12000],np.linspace(.3,1,len(duck[n_:n_+12000])))
+        if q==4 and b>=2.5: put(mus,b,clap(),.26,0,.55)
+        if q%4==0: put(mus,b,bass(hz(root),1.7),.24)
+        put(mus,b+.25,hat(90),.05,.3)
+        if b>=drop: [put(mus,b+z,hat(120),.045,-.4) for z in(.125,.375)]
+    elif not quiet and not last:
         put(mus,b,kick(),.62); duck[int(b*SR):int(b*SR)+9600]=np.minimum(duck[int(b*SR):int(b*SR)+9600],np.linspace(.35,1,len(duck[int(b*SR):int(b*SR)+9600])))
         put(mus,b+.25,hat(),.10,.3); put(mus,b+.25,bass(hz(root),.22),.24)
         if b>=2.5 and beat%2==1: put(mus,b,clap(),.17,0,.25)
@@ -43,6 +50,9 @@ for t,k in cues:
     if k=='tick': put(fx,t,bp(R.normal(size=1400),2500,9000)*np.exp(-np.arange(1400)/130),.22,p,.15)
     if k=='hit': put(fx,t,boom(),.50,0,.12); put(fx,t,clap(),.10,0,.6)
     if k=='key': put(fx,t+R.uniform(0,.008),bp(R.normal(size=1500),1600,5200)*np.exp(-np.arange(1500)/150),.20*R.uniform(.7,1),p)
+    if k=='kesme': put(fx,t-.03,bp(R.normal(size=int(.16*SR)),400,3800)*np.exp(-tt(.16)*34),.13,p,.18)
+    if k=='shutter': put(fx,t,bp(R.normal(size=1900),1800,8000)*(np.exp(-np.arange(1900)/90)+.7*np.exp(-np.abs(np.arange(1900)-1100)/120)),.30,p,.12)
+    if k=='yukselis': u=tt(1.35); put(fx,t,bp(R.normal(size=len(u)),500,7000)*(u/1.35)**2.6,.22,0,.3)
     if k=='kup': n=int(.12*SR); u=tt(.12)[:n]; q=R.uniform(.8,1.35); put(fx,t+R.uniform(-.015,.015),(np.sin(2*np.pi*760*q*u)*.6+np.sin(2*np.pi*1890*q*u)*.3)*np.exp(-u*75)+bp(R.normal(size=len(u)),900,5000)*np.exp(-u*160)*.5,.13*R.uniform(.6,1),float(R.uniform(-.7,.7)),.12)
     if k=='pop': u=tt(.14); put(fx,t,np.sin(2*np.pi*(520*u+1500*u*u))*np.exp(-u*32),.20,p,.3)
     if k=='low': u=tt(.5); put(fx,t,np.sin(2*np.pi*(190*u-90*u*u))*np.exp(-u*7),.26,0,.4)
