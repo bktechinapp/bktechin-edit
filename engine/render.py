@@ -37,6 +37,6 @@ def main():
         I=asyncio.run(info(p)); n=round(I['d']*FPS); json.dump(I,open(f'{d}/cues.json','w')); os.makedirs(f'{p}/cikti',exist_ok=True)
         subprocess.run([sys.executable,f'{ROOT}/engine/ses.py',f'{d}/cues.json',f'{d}/a.wav'],check=True); asyncio.run(shoot(p,[i/FPS for i in range(n)],d))
         o=f'{p}/cikti/{os.path.basename(p)}.mp4'
-        subprocess.run(['ffmpeg','-v','error','-y','-framerate',str(FPS),'-i',f'{d}/%05d.jpg','-i',f'{d}/a.wav','-vf','noise=alls=5:allf=t,format=yuv420p','-af','loudnorm=I=-14:TP=-1:LRA=9','-c:v','libx264','-crf','17','-preset','fast','-c:a','aac','-b:a','256k','-ar','48000','-t',str(I['d']),'-movflags','+faststart',o],check=True); print(o)
+        subprocess.run(['ffmpeg','-v','error','-y','-framerate',str(FPS),'-i',f'{d}/%05d.jpg','-i',f'{d}/a.wav','-vf','noise=alls=3:allf=t,format=yuv420p','-af','loudnorm=I=-14:TP=-1:LRA=9','-c:v','libx264','-crf','20','-maxrate','12M','-bufsize','24M','-preset','medium','-c:a','aac','-b:a','256k','-ar','48000','-t',str(I['d']),'-movflags','+faststart',o],check=True); print(o)
     shutil.rmtree(d)
 main()
