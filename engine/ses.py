@@ -51,6 +51,7 @@ for t,k in cues:
     if k=='hit': put(fx,t,boom(),.50,0,.12); put(fx,t,clap(),.10,0,.6)
     if k=='key': put(fx,t+R.uniform(0,.008),bp(R.normal(size=1500),1600,5200)*np.exp(-np.arange(1500)/150),.20*R.uniform(.7,1),p)
     if k=='kesme': put(fx,t-.03,bp(R.normal(size=int(.16*SR)),400,3800)*np.exp(-tt(.16)*34),.13,p,.18)
+    if k=='kagit': u=tt(.26); put(fx,t-.05,bp(R.normal(size=len(u)),1400,9000)*np.sin(np.pi*np.minimum(1,u/.26))**1.5*(.6+.4*np.sin(2*np.pi*23*u)),.20,p,.12)
     if k=='shutter': put(fx,t,bp(R.normal(size=1900),1800,8000)*(np.exp(-np.arange(1900)/90)+.7*np.exp(-np.abs(np.arange(1900)-1100)/120)),.30,p,.12)
     if k=='yukselis': u=tt(1.35); put(fx,t,bp(R.normal(size=len(u)),500,7000)*(u/1.35)**2.6,.22,0,.3)
     if k=='kup': n=int(.12*SR); u=tt(.12)[:n]; q=R.uniform(.8,1.35); put(fx,t+R.uniform(-.015,.015),(np.sin(2*np.pi*760*q*u)*.6+np.sin(2*np.pi*1890*q*u)*.3)*np.exp(-u*75)+bp(R.normal(size=len(u)),900,5000)*np.exp(-u*160)*.5,.13*R.uniform(.6,1),float(R.uniform(-.7,.7)),.12)
